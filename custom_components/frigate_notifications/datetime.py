@@ -165,6 +165,6 @@ class FrigateNotificationsSilenceDateTime(
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, int]:
+    def extra_state_attributes(self) -> dict[str, int]:  # ty: ignore[invalid-property-type-override]
         """Return the default silence duration as an attribute."""
         return {"default_duration_minutes": self._silence_duration}

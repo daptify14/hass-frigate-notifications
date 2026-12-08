@@ -94,7 +94,7 @@ class FrigateNotificationsReviewDebugSensor(FrigateNotificationsIntegrationEntit
         """Initialize review debug sensor."""
         super().__init__(entry)
         self._attr_unique_id = f"{entry.entry_id}_review_debug"
-        self._attr_native_value: str | None = None
+        self._attr_native_value = None
         self._review_attrs: dict[str, Any] = {}
 
     @override
@@ -126,7 +126,7 @@ class FrigateNotificationsReviewDebugSensor(FrigateNotificationsIntegrationEntit
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
         """Return the latest message attributes plus the retained recent reviews."""
         history = self._entry.runtime_data.review_history
         if history is None:
@@ -146,7 +146,7 @@ class FrigateNotificationsStatsSensor(FrigateNotificationsIntegrationEntity, Res
         """Initialize notifications-sent counter sensor."""
         super().__init__(entry)
         self._attr_unique_id = f"{entry.entry_id}_stats"
-        self._attr_native_value: int = 0
+        self._attr_native_value = 0
         self._by_camera: dict[str, int] = {}
         self._by_profile: dict[str, int] = {}
 
@@ -198,7 +198,7 @@ class FrigateNotificationsStatsSensor(FrigateNotificationsIntegrationEntity, Res
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
         """Return per-camera and per-profile counters."""
         return {"by_camera": self._by_camera, "by_profile": self._by_profile}
 
@@ -254,7 +254,7 @@ class FrigateNotificationsLastSentSensor(FrigateNotificationsProfileEntity, Rest
         """Initialize last-sent sensor."""
         super().__init__(entry, subentry_id, cameras, profile_name, provider=provider)
         self._attr_unique_id = f"{entry.entry_id}_{subentry_id}_last_sent"
-        self._attr_native_value: str | None = None
+        self._attr_native_value = None
         self._last_sent_attrs: dict[str, Any] = {}
         self._recent: list[dict[str, Any]] = []
 
@@ -287,6 +287,6 @@ class FrigateNotificationsLastSentSensor(FrigateNotificationsProfileEntity, Rest
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
         """Return last sent notification details and the recent list."""
         return {**self._last_sent_attrs, "recent": self._recent}
