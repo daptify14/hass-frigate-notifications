@@ -1,7 +1,11 @@
 """Tests for notification providers."""
 
+from typing import TYPE_CHECKING
+
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 import pytest
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.frigate_notifications.config import (
     AndroidTvOverlay,
@@ -20,6 +24,9 @@ from custom_components.frigate_notifications.providers.models import (
 )
 
 from .factories import make_profile, make_review
+
+if TYPE_CHECKING:
+    from custom_components.frigate_notifications.data import ProfileRuntime
 
 
 def _make_rendered(
@@ -384,3 +391,113 @@ class TestAndroidTvProvider:
         )
         call = provider.build_notify_call(hass, profile, make_review(), _make_rendered())
         assert call.service_data["data"]["color"] == "#FF0000"
+
+
+def _register_tv_entity(
+    hass: HomeAssistant, *, unique_id: str = "tv_entry", object_id: str = "fire_tv_stick"
+) -> str:
+    """Register a notify entity owned by the TV integration."""
+    registry = er.async_get(hass)
+    return registry.async_get_or_create(
+        "notify", "nfandroidtv", unique_id, suggested_object_id=object_id
+    ).entity_id
+
+
+def _make_tv_profile(**overrides: object) -> ProfileRuntime:
+    return make_profile(
+        **{
+            "notify_target": "notify.fire_tv_stick",
+            "provider": Provider.ANDROID_TV,
+            "provider_config": AndroidTvConfig(),
+            **overrides,
+        }
+    )
+
+
+class TestAndroidTvProviderEntityCall:
+    def test_entity_target_builds_send_message_call(self, hass: HomeAssistant) -> None:
+        """A target that is a TV notify entity uses the entity action, not notify.<name>."""
+        entity_id = _register_tv_entity(hass)
+        call = AndroidTvProvider().build_notify_call(
+            hass, _make_tv_profile(), make_review(), _make_rendered()
+        )
+        assert (call.domain, call.service) == ("nfandroidtv", "send_message")
+        assert call.target == {"entity_id": entity_id}
+        assert call.service_data == {
+            "title": "Test Title",
+            "message": "Test Message",
+            "fontsize": "medium",
+            "position": "bottom-right",
+            "duration": {"seconds": 5},
+            "transparency": "0%",
+            "image": {
+                "media_content_id": (
+                    "media-source://frigate_notifications/"
+                    "test_entry_id/test_profile_id/snapshot_cropped/det1"
+                ),
+                "media_content_type": "image/jpeg",
+            },
+        }
+
+    def test_entity_call_without_media_drops_only_the_image(self, hass: HomeAssistant) -> None:
+        _register_tv_entity(hass)
+        call = AndroidTvProvider().build_notify_call(
+            hass, _make_tv_profile(), make_review(), _make_rendered()
+        )
+        assert call.without_media is not None
+        assert call.without_media.target == call.target
+        assert call.without_media.service_data == {
+            key: value for key, value in call.service_data.items() if key != "image"
+        }
+
+    def test_legacy_service_name_resolves_to_renamed_entity(self, hass: HomeAssistant) -> None:
+        """A stored notify.<name> service maps to the TV's entity through its entry title."""
+        tv_entry = MockConfigEntry(domain="nfandroidtv", title="Living Room TV")
+        tv_entry.add_to_hass(hass)
+        entity_id = _register_tv_entity(hass, unique_id=tv_entry.entry_id, object_id="lounge")
+        call = AndroidTvProvider().build_notify_call(
+            hass,
+            _make_tv_profile(notify_target="notify.living_room_tv"),
+            make_review(),
+            _make_rendered(),
+        )
+        assert call.domain == "nfandroidtv"
+        assert call.target == {"entity_id": entity_id}
+
+    def test_non_tv_target_keeps_legacy_call(self, hass: HomeAssistant) -> None:
+        """Targets such as notify groups are not TV entities and stay on notify.<name>."""
+        _register_tv_entity(hass)
+        call = AndroidTvProvider().build_notify_call(
+            hass, _make_tv_profile(notify_target="notify.all_tvs"), make_review(), _make_rendered()
+        )
+        assert (call.domain, call.service) == ("notify", "all_tvs")
+        assert call.target is None
+        assert call.without_media is None
+
+    def test_entity_call_uses_latest_detection_and_still_fallback(
+        self, hass: HomeAssistant
+    ) -> None:
+        _register_tv_entity(hass)
+        rendered = _make_rendered(still_kind=AttachmentType.REVIEW_GIF, use_latest_detection=True)
+        call = AndroidTvProvider().build_notify_call(
+            hass, _make_tv_profile(), make_review(), rendered
+        )
+        assert call.service_data["image"]["media_content_id"].endswith("/snapshot_cropped/det2")
+
+    @pytest.mark.parametrize(
+        ("color", "expected"),
+        [("red", "red"), ("#FF0000", None), ("", None)],
+        ids=["known-name", "unknown-value-dropped", "unset"],
+    )
+    def test_entity_call_overlay_options(
+        self, hass: HomeAssistant, color: str, expected: str | None
+    ) -> None:
+        """Interrupt maps to interactive; only colors the action accepts are passed."""
+        _register_tv_entity(hass)
+        phase = PhaseConfig(tv=AndroidTvOverlay(interrupt=True, color=color, duration=12))
+        call = AndroidTvProvider().build_notify_call(
+            hass, _make_tv_profile(phases={Phase.INITIAL: phase}), make_review(), _make_rendered()
+        )
+        assert call.service_data["interactive"] is True
+        assert call.service_data["duration"] == {"seconds": 12}
+        assert call.service_data.get("background_color") == expected

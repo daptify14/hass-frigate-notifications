@@ -1,6 +1,8 @@
 """Tests for the extracted assemble_notification and deliver_notification functions."""
 
-from homeassistant.core import HomeAssistant
+from homeassistant.components.media_source import Unresolvable
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.helpers import entity_registry as er
 import pytest
 from pytest_homeassistant.common import async_mock_service
 
@@ -9,8 +11,9 @@ from custom_components.frigate_notifications.dispatcher import (
     assemble_notification,
     deliver_notification,
 )
-from custom_components.frigate_notifications.enums import Lifecycle, Phase
+from custom_components.frigate_notifications.enums import Lifecycle, Phase, Provider
 from custom_components.frigate_notifications.models import ReviewState
+from custom_components.frigate_notifications.providers.models import AndroidTvConfig
 
 from .factories import make_dispatch_request, make_genai, make_phase, make_profile, make_review
 
@@ -144,3 +147,45 @@ class TestDeliverNotification:
         result = await deliver_notification(hass, req.profile, req.review, rendered)
         assert result is False
         assert "No notify target" in caplog.text
+
+    async def test_deliver_unresolvable_media_retries_without_it(self, hass: HomeAssistant) -> None:
+        """A TV notification whose still cannot be fetched is still delivered, text only."""
+        calls: list[ServiceCall] = []
+
+        async def send_message(call: ServiceCall) -> None:
+            calls.append(call)
+            if "image" in call.data:
+                msg = "Could not fetch review still"
+                raise Unresolvable(msg)
+
+        hass.services.async_register("nfandroidtv", "send_message", send_message)
+        entity_id = (
+            er.async_get(hass)
+            .async_get_or_create("notify", "nfandroidtv", "tv_entry", suggested_object_id="tv")
+            .entity_id
+        )
+        profile = make_profile(
+            notify_target=entity_id,
+            provider=Provider.ANDROID_TV,
+            provider_config=AndroidTvConfig(),
+        )
+        req = make_dispatch_request(hass, profile=profile)
+
+        result = await deliver_notification(hass, profile, req.review, assemble_notification(req))
+
+        assert result is True
+        assert ["image" in call.data for call in calls] == [True, False]
+        assert calls[1].data["message"] == calls[0].data["message"]
+
+    async def test_deliver_unresolvable_without_fallback_raises(self, hass: HomeAssistant) -> None:
+        """Providers that offer no media-free call surface the failure."""
+
+        async def notify(call: ServiceCall) -> None:
+            msg = "Media gone"
+            raise Unresolvable(msg)
+
+        hass.services.async_register("notify", "mobile_app_test_phone", notify)
+        req = make_dispatch_request(hass)
+
+        with pytest.raises(Unresolvable):
+            await deliver_notification(hass, req.profile, req.review, assemble_notification(req))

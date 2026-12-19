@@ -2,6 +2,7 @@
 
 DOMAIN = "frigate_notifications"
 FRIGATE_DOMAIN = "frigate"
+NFANDROIDTV_DOMAIN = "nfandroidtv"
 
 SUBENTRY_TYPE_PROFILE = "profile"
 SUBENTRY_TYPE_INTEGRATION = "integration"

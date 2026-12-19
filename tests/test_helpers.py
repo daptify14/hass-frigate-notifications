@@ -3,7 +3,7 @@
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry, async_mock_service
 
 from custom_components.frigate_notifications.const import DOMAIN, FRIGATE_DOMAIN
 from custom_components.frigate_notifications.flows.helpers import (
@@ -11,6 +11,7 @@ from custom_components.frigate_notifications.flows.helpers import (
     discover_camera_sub_labels,
     discover_typed_sub_labels,
     get_camera_recognition,
+    notify_service_selector,
 )
 
 from .conftest import FRIGATE_ENTRY_ID
@@ -170,3 +171,22 @@ class TestDiscoverWrappers:
         """Camera wrapper returns empty when Frigate not loaded."""
         result = discover_camera_sub_labels(hass, FRIGATE_ENTRY_ID, "driveway")
         assert result == []
+
+
+def test_notify_service_selector_lists_services_and_tv_entities(hass: HomeAssistant) -> None:
+    """TV notify entities are offered next to notify services; per-device services are not."""
+    async_mock_service(hass, "notify", "family")
+    async_mock_service(hass, "notify", "mobile_app_phone")
+    tv_entry = MockConfigEntry(domain="nfandroidtv", title="Living Room TV")
+    tv_entry.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "notify",
+        "nfandroidtv",
+        tv_entry.entry_id,
+        config_entry=tv_entry,
+        suggested_object_id="living_room_tv",
+    )
+
+    options = notify_service_selector(hass).config["options"]
+
+    assert [option["value"] for option in options] == ["notify.family", "notify.living_room_tv"]
