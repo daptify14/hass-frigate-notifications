@@ -5,29 +5,19 @@ on:
 
 jobs:
   test:
-    name: Tests (${{ matrix.python-version }})
+    name: Tests (3.14)
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        include:
-          - python-version: "3.14"
-            uv-project: "."
-            latest: true
-          - python-version: "3.13"
-            uv-project: "tests/env/compat"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: ${{ matrix.python-version }}
+          python-version: "3.14"
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           enable-cache: true
-          cache-suffix: ${{ matrix.python-version }}
-      - run: uv sync --project ${{ matrix.uv-project }} --no-install-project
-      - run: uv run --project ${{ matrix.uv-project }} pytest --cov --cov-report=xml --cov-fail-under=95
+      - run: uv sync --no-install-project
+      - run: uv run pytest --cov --cov-report=xml --cov-fail-under=95
       - name: Upload coverage to Codecov
-        if: matrix.latest
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
         with:
           token: ${{ secrets.CODECOV_TOKEN }}

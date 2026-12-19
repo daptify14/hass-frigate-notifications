@@ -5,7 +5,7 @@ from typing import Any
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.frigate_notifications.const import DOMAIN
 
@@ -242,7 +242,7 @@ class TestProfileReconfigure:
             flow_id, {"next_step_id": "basics"}
         )
         # Omit read-only identity fields (name, cameras, provider) — the HA frontend
-        # does not submit values for read-only selectors; voluptuous defaults fill them.
+        # does not submit values for read-only selectors; schema defaults fill them.
         result = await hass.config_entries.subentries.async_configure(
             flow_id,
             {

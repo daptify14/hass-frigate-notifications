@@ -1,6 +1,10 @@
 # Notifications for Frigate
 
+<!-- ha-marketplace:exclude-start -->
+
 [![CI](https://github.com/daptify14/hass-frigate-notifications/actions/workflows/ci.yml/badge.svg)](https://github.com/daptify14/hass-frigate-notifications/actions/workflows/ci.yml) [![codecov](https://codecov.io/gh/daptify14/hass-frigate-notifications/graph/badge.svg)](https://codecov.io/gh/daptify14/hass-frigate-notifications) [![Docs](https://img.shields.io/badge/docs-mkdocs-blue)](https://daptify14.github.io/hass-frigate-notifications/)
+
+<!-- ha-marketplace:exclude-end -->
 
 A Home Assistant integration that delivers dynamic push notifications from [Frigate NVR](https://frigate.video) reviews to iOS, Android, and Android TV devices.
 
@@ -20,23 +24,25 @@ Extends the [Frigate integration](https://github.com/blakeblackshear/frigate-has
 
 ## Requirements
 
-- Home Assistant 2025.6 or newer
+- Home Assistant 2026.11 or newer (v0.4.x is the last release for older versions, back to 2025.6)
 - Frigate NVR v0.16.0+ (v0.17.0+ for Generative AI summaries)
 - MQTT configured in Home Assistant
 - [Frigate integration](https://github.com/blakeblackshear/frigate-hass-integration) v5.15.6 or newer installed in Home Assistant
 - iOS or Android Companion App (or Android TV / Fire TV integration for TV overlays)
 
+<!-- ha-marketplace:exclude-start -->
+
 ## Installation
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=daptify14&repository=hass-frigate-notifications)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=daptify14&repository=hass-frigate-notifications&category=integration)
 
 Click the badge above, or add manually:
 
-1. Open HACS → **Integrations** → three-dot menu → **Custom repositories**
-2. Paste `https://github.com/daptify14/hass-frigate-notifications`, select **Integration**, click **Add**
-3. Search for "Notifications for Frigate" and click **Download**
-4. Restart Home Assistant
-5. Go to **Settings → Devices & Services → Add Integration** and search for "Notifications for Frigate"
+1. Go to **Settings → Marketplace** and select **Add from link** in the upper-right corner
+2. Enter `https://github.com/daptify14/hass-frigate-notifications` and select **Add** (the Marketplace asks you to connect GitHub the first time)
+3. Open "Notifications for Frigate" and select **Install**
+4. Restart Home Assistant if a repair asks for it
+5. Set up "Notifications for Frigate" on the page that opens, or later under **Settings → Devices & services → Add integration**
 
 ### Manual installation
 
@@ -58,6 +64,8 @@ just simulate             # send a test review lifecycle via MQTT (or use the VS
 ```
 
 Copy `.env.example` to `.env` to override versions. See `just --list` for all recipes.
+
+<!-- ha-marketplace:exclude-end -->
 
 ## Acknowledgments
 

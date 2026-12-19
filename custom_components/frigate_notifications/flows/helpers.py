@@ -18,7 +18,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
-import voluptuous as vol
+import probatio as vol
 
 from ..config import VALID_INTERRUPTION_LEVELS
 from ..const import (

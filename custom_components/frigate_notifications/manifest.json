@@ -2,10 +2,15 @@
   "domain": "frigate_notifications",
   "name": "Notifications for Frigate",
   "after_dependencies": ["frigate"],
+  "categories": [
+    "messaging_notifications.push_notifications",
+    "security_safety.cameras"
+  ],
   "codeowners": [
     "@daptify14"
   ],
   "config_flow": true,
+  "connectivity": ["mqtt"],
   "dependencies": ["mqtt"],
   "documentation": "https://github.com/daptify14/hass-frigate-notifications",
   "integration_type": "service",

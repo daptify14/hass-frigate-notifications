@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 from homeassistant.data_entry_flow import SectionConfig, section
 from homeassistant.helpers.selector import BooleanSelector
 from homeassistant.helpers.template import Template, TemplateError
-import voluptuous as vol
+import probatio as vol
 
 from ....const import DOMAIN
 from ...helpers import content_selector, get_camera_zones, title_selector, zone_phrase_selector

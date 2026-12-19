@@ -8,11 +8,9 @@ from homeassistant.config_entries import ConfigEntryState, ConfigSubentryData
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.frigate_notifications.const import DOMAIN
-
-pytest_plugins = ["pytest_homeassistant_custom_component"]
 
 FRIGATE_ENTRY_ID = "frigate_entry_01"
 MOCK_FRIGATE_CONFIG: dict[str, Any] = {
@@ -37,11 +35,6 @@ PROFILE_SUBENTRY_DATA: dict[str, Any] = {
     "provider": "apple",
     "notify_service": "notify.mobile_app_test_phone",
 }
-
-
-@pytest.fixture(autouse=True)
-def auto_enable_custom_integrations(enable_custom_integrations: None) -> None:
-    """Enable custom integrations in the test environment."""
 
 
 @pytest.fixture

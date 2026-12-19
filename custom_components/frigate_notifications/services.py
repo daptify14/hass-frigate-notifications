@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, Any, cast
 from homeassistant.core import SupportsResponse
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
 import homeassistant.helpers.config_validation as cv
-import voluptuous as vol
+import probatio as vol
 
 from .const import DOMAIN, REVIEW_HISTORY_MAX_REVIEWS
 from .data import find_entry_for_profile, isoformat_timestamp, iter_loaded_entries

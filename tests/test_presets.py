@@ -3,8 +3,8 @@
 from pathlib import Path
 
 from homeassistant.core import HomeAssistant
+import probatio as vol
 import pytest
-import voluptuous as vol
 
 from custom_components.frigate_notifications.const import DOMAIN
 from custom_components.frigate_notifications.presets import (

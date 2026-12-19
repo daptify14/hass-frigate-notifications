@@ -112,7 +112,7 @@ class FrigateNotificationsMqttConnectedBinarySensor(
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return the subscribed topic."""
         return {"subscribed_topic": self._mqtt_topic}
 
@@ -167,7 +167,7 @@ class FrigateNotificationsSilencedBinarySensor(
                 self._schedule_expiry(silenced_until)
             else:
                 self._set_silenced(False)
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             self._set_silenced(False)
 
     @callback
@@ -218,7 +218,7 @@ class FrigateNotificationsCameraDiagnosticBinarySensor(
 
     @property
     @override
-    def is_on(self) -> bool:  # ty: ignore[invalid-property-type-override]
+    def is_on(self) -> bool:  # ty: ignore[incompatible-property-override]
         """Return whether the camera still exists in the linked Frigate config."""
         frigate_entry_id = self._entry.data["frigate_entry_id"]
         available = get_available_frigate_cameras(self.hass, frigate_entry_id)
@@ -226,7 +226,7 @@ class FrigateNotificationsCameraDiagnosticBinarySensor(
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return camera capability attributes."""
         frigate_entry_id = self._entry.data["frigate_entry_id"]
         config_view = get_frigate_config_view(self.hass, frigate_entry_id)
@@ -281,7 +281,7 @@ class FrigateNotificationsDispatchProblemBinarySensor(
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return last error details when in problem state."""
         if self._last_error is None:
             return {}

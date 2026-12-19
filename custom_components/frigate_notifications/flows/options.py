@@ -17,7 +17,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TimeSelector,
 )
-import voluptuous as vol
+import probatio as vol
 
 from ..const import (
     DEFAULT_COOLDOWN_SECONDS,

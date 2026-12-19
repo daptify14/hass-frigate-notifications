@@ -126,7 +126,7 @@ class FrigateNotificationsReviewDebugSensor(FrigateNotificationsIntegrationEntit
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return the latest message attributes plus the retained recent reviews."""
         history = self._entry.runtime_data.review_history
         if history is None:
@@ -160,7 +160,7 @@ class FrigateNotificationsStatsSensor(FrigateNotificationsIntegrationEntity, Res
             try:
                 raw = last.native_value
                 self._attr_native_value = int(raw) if isinstance(raw, (str, int, float)) else 0
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 self._attr_native_value = 0
 
         last_state = await self.async_get_last_state()
@@ -198,7 +198,7 @@ class FrigateNotificationsStatsSensor(FrigateNotificationsIntegrationEntity, Res
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return per-camera and per-profile counters."""
         return {"by_camera": self._by_camera, "by_profile": self._by_profile}
 
@@ -287,6 +287,6 @@ class FrigateNotificationsLastSentSensor(FrigateNotificationsProfileEntity, Rest
 
     @property
     @override
-    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[invalid-property-type-override]
+    def extra_state_attributes(self) -> dict[str, Any]:  # ty: ignore[incompatible-property-override]
         """Return last sent notification details and the recent list."""
         return {**self._last_sent_attrs, "recent": self._recent}

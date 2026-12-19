@@ -1,7 +1,7 @@
 """Tests for replaying retained reviews through a profile."""
 
 import copy
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from homeassistant.core import HomeAssistant
 import pytest
@@ -11,7 +11,6 @@ from custom_components.frigate_notifications.config import (
     PhaseContent,
     PhaseDelivery,
 )
-from custom_components.frigate_notifications.data import ProfileRuntime
 from custom_components.frigate_notifications.enums import (
     Lifecycle,
     Phase,
@@ -39,6 +38,9 @@ from .payloads import (
     REVIEW_UPDATE_PAYLOAD,
     REVIEW_UPDATE_VERIFIED_PAYLOAD,
 )
+
+if TYPE_CHECKING:
+    from custom_components.frigate_notifications.data import ProfileRuntime
 
 REVIEW_ID = REVIEW_NEW_PAYLOAD["after"]["id"]
 

@@ -8,7 +8,7 @@ from unittest.mock import patch
 from homeassistant.config_entries import ConfigSubentryData
 from homeassistant.core import HomeAssistant
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.frigate_notifications.actions import _infer_review_phase
 from custom_components.frigate_notifications.const import DOMAIN
