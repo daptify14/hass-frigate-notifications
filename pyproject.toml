@@ -6,25 +6,28 @@ requires-python = ">=3.14.2"
 
 [dependency-groups]
 test = [
-    "pytest-homeassistant-custom-component==0.13.365",
+    # Imported by Home Assistant's mqtt config flow; pinned to HA's version.
+    "aiohasupervisor==0.11.0",
+    "pytest-cov==7.1.0",
+    "pytest-homeassistant==2026.12.2",
+    "pytest-timeout==2.4.0",
 ]
 dev = [
     {include-group = "test"},
     "colorlog==6.12.0",
-    "homeassistant==2026.9.2",
+    "homeassistant==2026.12.2",
     "paho-mqtt==2.1.0",
-    "prek==0.5.7",
-    "ruff==0.17.3",
-    "ty==0.0.94",
-    "voluptuous-stubs==0.1.1",
+    "prek==0.6.1",
+    "ruff==0.17.8",
+    "ty==1.5.0",
 ]
 docs = [
     "mkdocs==1.6.1",
-    "mkdocs-material==9.8.0",
+    "mkdocs-material==9.8.3",
 ]
 
 [tool.ruff]
-target-version = "py313"
+target-version = "py314"
 line-length = 100
 include = ["custom_components/**/*.py", "tests/**/*.py", "scripts/**/*.py"]
 
@@ -91,7 +94,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 pythonpath = "."
 testpaths = ["tests"]
-addopts = "--timeout=10"
+addopts = "--timeout=10 -p no:respx"
 
 [tool.typos.files]
 extend-exclude = ["uv.lock"]

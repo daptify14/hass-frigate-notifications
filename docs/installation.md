@@ -4,7 +4,7 @@
 
 Before installing Notifications for Frigate, make sure you have:
 
-1. **Home Assistant** 2025.6 or newer
+1. **Home Assistant** 2026.11 or newer. On older versions (2025.6 and newer), v0.4.x is the last supported release and installs through HACS.
 2. **Frigate NVR** v0.16.0 or newer (v0.17.0+ required for Generative AI summary notifications)
 3. **MQTT** configured in Home Assistant and working for Frigate
 4. **Frigate integration** v5.15.6 or newer installed and configured in Home Assistant (older releases use device registry calls that Home Assistant 2026.9 deprecates)
@@ -12,21 +12,17 @@ Before installing Notifications for Frigate, make sure you have:
 
 > **Why MQTT matters:** this integration subscribes to Frigate review events from the `${topic_prefix}/reviews` MQTT topic (usually `frigate/reviews`).
 
-## Install via HACS (recommended)
+## Install from the Marketplace (recommended)
 
-[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=daptify14&repository=hass-frigate-notifications)
+[![Open your Home Assistant instance and open this repository in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=daptify14&repository=hass-frigate-notifications&category=integration)
 
 Click the badge above, or add manually:
 
-1. Open HACS in Home Assistant
-2. Go to **Integrations**
-3. Click the three-dot menu (top right) and select **Custom repositories**
-4. Paste the repository URL: `https://github.com/daptify14/hass-frigate-notifications`
-5. Select **Integration** as the category and click **Add**
-6. Close the custom repositories dialog
-7. Search for "Notifications for Frigate" in the HACS integrations list
-8. Click **Download** and confirm the version
-9. Restart Home Assistant
+1. Go to **Settings > Marketplace**
+2. Select **Add from link** in the upper-right corner
+3. Enter the repository URL, `https://github.com/daptify14/hass-frigate-notifications`, and select **Add**. The first time you add a repository by link, the Marketplace asks you to connect GitHub.
+4. Open "Notifications for Frigate", select **Install**, and confirm the version
+5. If a repair asks for a restart, restart Home Assistant
 
 ## Manual installation
 
@@ -38,7 +34,7 @@ Click the badge above, or add manually:
 
 After installation and restart:
 
-1. Go to Settings > Devices & Services
+1. Go to Settings > Devices & Services (the Marketplace opens the setup page for you after installing)
 2. Click "Add Integration"
 3. Search for "Notifications for Frigate"
 4. Select the Frigate instance to bind to (if you have multiple)
@@ -54,7 +50,7 @@ Settings > Devices & Services > Notifications for Frigate > three-dot menu > Del
 
 ### Uninstall the code
 
-- **HACS**: HACS > Integrations > Notifications for Frigate > Remove
+- **Marketplace**: open Notifications for Frigate in **Settings > Marketplace**, select the three-dot menu, then **Uninstall**
 - **Manual**: delete the `custom_components/frigate_notifications` directory and restart HA
 
 ### What gets removed

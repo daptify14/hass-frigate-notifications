@@ -13,8 +13,12 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # Pinned to match Home Assistant; bumped with it.
     ignore:
       - dependency-name: homeassistant
+      - dependency-name: pytest-homeassistant
+      - dependency-name: aiohasupervisor
+      - dependency-name: paho-mqtt
     groups:
       python-deps:
         patterns: ["*"]

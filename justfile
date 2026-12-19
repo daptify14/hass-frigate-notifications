@@ -8,10 +8,6 @@ default:
 test *ARGS:
     uv run pytest {{ ARGS }}
 
-# Run tests against oldest supported HA (2025.6 / Py 3.13)
-test-compat *ARGS:
-    uv run --python 3.13 --project tests/env/compat pytest {{ ARGS }}
-
 # Generate HTML coverage report
 coverage: (test "--cov" "--cov-report=html" "-q")
 

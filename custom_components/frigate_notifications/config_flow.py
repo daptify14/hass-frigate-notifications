@@ -15,7 +15,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorConfig,
     SelectSelectorMode,
 )
-import voluptuous as vol
+import probatio as vol
 
 from .const import DOMAIN, FRIGATE_DOMAIN
 from .flows.options import OptionsFlowHandler

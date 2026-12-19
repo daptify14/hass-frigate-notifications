@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.data_entry_flow import FlowResultType
 from homeassistant.helpers import entity_registry as er
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.frigate_notifications.const import DOMAIN
 
@@ -504,7 +504,8 @@ class TestConditionalVisibility:
         assert result["step_id"] == "media_actions"
 
         # Find the custom_actions section and inspect its inner schema keys.
-        schema = result["data_schema"].schema  # ty: ignore[unresolved-attribute]
+        assert result["data_schema"] is not None
+        schema = result["data_schema"].schema
         custom_section = None
         for k, v in schema.items():
             key_name = k.schema if hasattr(k, "schema") else str(k)

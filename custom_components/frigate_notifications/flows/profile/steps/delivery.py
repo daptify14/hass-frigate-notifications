@@ -14,7 +14,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
-import voluptuous as vol
+import probatio as vol
 
 from ....enums import Phase, Provider, UpdateTrigger
 from ...helpers import (

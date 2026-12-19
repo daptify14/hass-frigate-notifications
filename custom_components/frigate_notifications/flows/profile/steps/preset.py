@@ -13,7 +13,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
     TextSelectorConfig,
 )
-import voluptuous as vol
+import probatio as vol
 
 from ....const import DOMAIN
 

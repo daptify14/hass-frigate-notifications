@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, issue_registry as ir
 from homeassistant.util import dt as dt_util
 import pytest
-from pytest_homeassistant_custom_component.common import (
+from pytest_homeassistant.common import (
     MockConfigEntry,
     async_fire_time_changed,
 )
@@ -233,9 +233,7 @@ class TestAsyncSetupEntry:
             device_registry, mock_config_entry.entry_id, {(DOMAIN, mock_config_entry.entry_id)}
         )
         assert integration_device is not None
-        assert integration_device.config_entries_subentries[mock_config_entry.entry_id] == {
-            integration_subentry_id
-        }
+        assert integration_device.config_subentry_id == integration_subentry_id
 
 
 class TestAsyncUnloadEntry:
@@ -274,7 +272,7 @@ class TestMqttCallback:
         """MQTT message fires through callback to processor."""
         import json
 
-        from pytest_homeassistant_custom_component.common import async_fire_mqtt_message
+        from pytest_homeassistant.common import async_fire_mqtt_message
 
         from .payloads import REVIEW_NEW_PAYLOAD
 
@@ -298,7 +296,7 @@ class TestReviewHistoryWiring:
         """MQTT messages are recorded and the history object outlives a reload."""
         import json
 
-        from pytest_homeassistant_custom_component.common import async_fire_mqtt_message
+        from pytest_homeassistant.common import async_fire_mqtt_message
 
         from .payloads import REVIEW_NEW_PAYLOAD
 

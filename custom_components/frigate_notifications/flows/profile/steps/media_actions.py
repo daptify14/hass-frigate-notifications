@@ -14,7 +14,7 @@ from homeassistant.helpers.selector import (
     SelectSelectorMode,
     TextSelector,
 )
-import voluptuous as vol
+import probatio as vol
 
 from ....action_presets import (
     CUSTOM_URL_PRESET,

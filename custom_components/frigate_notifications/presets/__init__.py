@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-import voluptuous as vol
+import probatio as vol
 import yaml
 
 from ..action_presets import CUSTOM_URL_PRESET, TAP_ACTION_OPTIONS, is_valid_tap_url
