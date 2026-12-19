@@ -24,6 +24,7 @@ from ..config import VALID_INTERRUPTION_LEVELS
 from ..const import (
     FRIGATE_DOMAIN,
     GUARD_ENTITY_DOMAINS,
+    NFANDROIDTV_DOMAIN,
     format_camera_text,
     humanize_zone,
 )
@@ -128,14 +129,20 @@ _EXCLUDED_NOTIFY_SERVICES = ("persistent_notification", "notify")
 def notify_service_selector(
     hass: HomeAssistant,
 ) -> SelectSelector:  # ty: ignore[invalid-type-form]
-    """Build a SelectSelector listing available notify services, excluding per-device ones."""
+    """Build a SelectSelector of notify services and TV notify entities."""
     notify_services = hass.services.async_services().get("notify", {})
-    options = [
-        SelectOptionDict(value=f"notify.{name}", label=f"notify.{name}")
-        for name in sorted(notify_services)
+    targets = {
+        f"notify.{name}"
+        for name in notify_services
         if not any(name.startswith(p) for p in _EXCLUDED_NOTIFY_PREFIXES)
         and name not in _EXCLUDED_NOTIFY_SERVICES
-    ]
+    } | {
+        entity.entity_id
+        for tv_entry in hass.config_entries.async_entries(NFANDROIDTV_DOMAIN)
+        for entity in er.async_entries_for_config_entry(er.async_get(hass), tv_entry.entry_id)
+        if entity.domain == "notify"
+    }
+    options = [SelectOptionDict(value=target, label=target) for target in sorted(targets)]
     return SelectSelector(
         SelectSelectorConfig(
             options=options,

@@ -250,7 +250,7 @@
             "cameras": "Select one or more cameras. Multi-camera profiles share filters and templates; zone filtering is unavailable for multi-camera.",
             "provider": "iOS/Android use the Companion app. Mixed is for groups with both. Android TV uses overlay notifications.",
             "notify_device": "Select a device, or leave empty and specify a service below.",
-            "notify_service": "e.g. notify.family. TV profiles must use a TV notify service.",
+            "notify_service": "e.g. notify.family. TV profiles use the TV's notify entity or service.",
             "tag": "Determines which notification gets replaced on updates. Variables: review_id, camera, detection_id, object.",
             "group": "Groups notifications on iOS. Variables: review_id, camera."
           }

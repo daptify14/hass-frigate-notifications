@@ -1,5 +1,6 @@
 """URL templates, content types, and media validation constants."""
 
+from .const import DOMAIN
 from .enums import AttachmentType, VideoType
 
 _NOTIFY_BASE = "{{ base_url }}/api/frigate{{ client_id }}/notifications"
@@ -15,6 +16,13 @@ ATTACHMENT_URL_TEMPLATES: dict[str, str] = {
     "snapshot_cropped_bbox": f"{_NOTIFY_BASE}/{_DETECTION_ID}/snapshot.jpg?bbox=1&crop=1",
     "review_gif": f"{_NOTIFY_BASE}/{_REVIEW_ID}/review_preview.gif",
     "event_gif": f"{_NOTIFY_BASE}/{_DETECTION_ID}/event_preview.gif",
+}
+
+# Stills only, for targets that cannot show animated media.
+STILL_URL_TEMPLATES: dict[str, str] = {
+    kind: template
+    for kind, template in ATTACHMENT_URL_TEMPLATES.items()
+    if kind not in (AttachmentType.REVIEW_GIF, AttachmentType.EVENT_GIF)
 }
 
 VIDEO_URL_TEMPLATES: dict[str, str] = {
@@ -75,3 +83,8 @@ VALID_VIDEOS = (
     VideoType.REVIEW_GIF_VIDEO,
 )
 VALID_VIDEOS_NO_HLS = (VideoType.CLIP_MP4, VideoType.NONE, VideoType.REVIEW_GIF_VIDEO)
+
+
+def still_media_content_id(entry_id: str, profile_id: str, kind: str, detection_id: str) -> str:
+    """Build the media source id that serves one still for a profile."""
+    return f"media-source://{DOMAIN}/{entry_id}/{profile_id}/{kind}/{detection_id}"

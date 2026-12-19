@@ -9,6 +9,7 @@ import logging
 import time
 from typing import TYPE_CHECKING, Any, Literal, cast
 
+from homeassistant.components.media_source import Unresolvable
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.dispatcher import async_dispatcher_send
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from .config import PhaseConfig
     from .data import FrigateNotificationsRuntimeData, ProfileRuntime, RuntimeConfig
     from .models import Review
+    from .providers.models import NotifyCall
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -306,13 +308,25 @@ async def deliver_notification(
 
     provider = get_provider(profile.provider)
     notify_call = provider.build_notify_call(hass, profile, review, rendered)
+    try:
+        await _call_notify(hass, notify_call)
+    except Unresolvable as err:
+        if notify_call.without_media is None:
+            raise
+        _LOGGER.debug("Sending without media for profile %s: %s", profile.name, err)
+        await _call_notify(hass, notify_call.without_media)
+    return True
+
+
+async def _call_notify(hass: HomeAssistant, notify_call: NotifyCall) -> None:
+    """Run the service call a provider built."""
     await hass.services.async_call(
-        "notify",
+        notify_call.domain,
         notify_call.service,
         service_data=notify_call.service_data,
+        target=notify_call.target,
         blocking=True,
     )
-    return True
 
 
 def _capture_sent(

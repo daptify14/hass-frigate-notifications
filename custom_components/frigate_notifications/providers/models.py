@@ -59,3 +59,7 @@ class NotifyCall:
 
     service: str
     service_data: dict[str, Any] = field(default_factory=dict)
+    domain: str = "notify"
+    target: dict[str, Any] | None = None
+    # Sent instead when the media in service_data cannot be resolved.
+    without_media: NotifyCall | None = None
